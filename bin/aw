@@ -1,0 +1,11 @@
+#!/bin/sh
+# aw = agent-workspace. Pembungkus pendek untuk scripts/sync.py (Mac, Linux, Git Bash).
+# Contoh: aw list | aw init codex | aw enable eval-harness --target codex
+AW_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+# Cek Python benar-benar bisa jalan: di Windows, `python3` bisa berupa shortcut Microsoft Store yang kosong.
+for py in python3 python; do
+  if "$py" -c "" >/dev/null 2>&1; then
+    exec "$py" "$AW_ROOT/scripts/sync.py" "$@"
+  fi
+done
+exec uv run --no-project python "$AW_ROOT/scripts/sync.py" "$@"

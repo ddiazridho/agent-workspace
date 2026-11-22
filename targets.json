@@ -1,0 +1,14 @@
+{
+  "claude": {
+    "cli": "claude",
+    "instructions": "~/.claude/CLAUDE.md",
+    "skills": "~/.claude/skills",
+    "mcp": "claude"
+  },
+  "codex": {
+    "cli": "codex",
+    "instructions": "~/.codex/AGENTS.md",
+    "skills": "~/.codex/skills",
+    "mcp": "codex"
+  }
+}

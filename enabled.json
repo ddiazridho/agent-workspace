@@ -1,0 +1,18 @@
+{
+  "claude": {
+    "skills": [
+      "brainstorm-to-decision",
+      "ml-scientist"
+    ],
+    "mcp": [
+      "playwright"
+    ]
+  },
+  "codex": {
+    "skills": [
+      "brainstorm-to-decision",
+      "ml-scientist"
+    ],
+    "mcp": []
+  }
+}
