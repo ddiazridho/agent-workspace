@@ -10,5 +10,11 @@
     "instructions": "~/.codex/AGENTS.md",
     "skills": "~/.codex/skills",
     "mcp": "codex"
+  },
+  "opencode": {
+    "cli": "opencode",
+    "instructions": "~/.config/opencode/AGENTS.md",
+    "skills": "~/.config/opencode/skills",
+    "mcp": "opencode"
   }
 }

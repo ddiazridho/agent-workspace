@@ -229,7 +229,47 @@ def run(cmd: list[str], check: bool = True) -> None:
         print(f"  GAGAL: {result.stderr.strip() or result.stdout.strip()}", file=sys.stderr)
 
 
-MCP_DRIVERS = ("claude", "codex")  # cara memasang MCP; tambahkan cabang di sync_mcp untuk driver baru
+MCP_DRIVERS = ("claude", "codex", "opencode")  # cara memasang MCP; tambahkan cabang di sync_mcp untuk driver baru
+
+
+def opencode_config_path(target: dict) -> Path:
+    """File config OpenCode ada di folder yang sama dengan AGENTS.md-nya. JSONC dipakai kalau sudah ada."""
+    folder = target["instructions"].parent
+    jsonc = folder / "opencode.jsonc"
+    return jsonc if jsonc.exists() else folder / "opencode.json"
+
+
+def sync_mcp_opencode(name: str, path: Path, resolved: dict) -> None:
+    """OpenCode tidak punya CLI 'mcp add' yang sintaksnya terdokumentasi stabil (quoting di Windows
+    tidak jelas), tapi mendukung config file opencode.json/.jsonc (lihat opencode.ai/docs/mcp-servers).
+    Driver ini menulis langsung ke situ, bukan lewat CLI."""
+    text = path.read_text(encoding="utf-8-sig") if path.exists() else ""
+    try:
+        data = json.loads(text) if text.strip() else {}
+    except json.JSONDecodeError:
+        print(f"[{name}] mcp: {path} tidak bisa diparse sebagai JSON (mis. berisi komentar/trailing "
+              f"comma khas JSONC), dilewati. Tambahkan server manual di file itu.", file=sys.stderr)
+        return
+
+    data.setdefault("$schema", "https://opencode.ai/config.json")
+    servers = data.setdefault("mcp", {}).setdefault("servers", {})
+
+    for server, cfg in resolved.items():
+        if "url" in cfg:
+            entry = {"type": "remote", "url": cfg["url"]}
+            if cfg.get("headers"):
+                entry["headers"] = cfg["headers"]
+                entry["oauth"] = False  # headers berarti auth lewat API key, bukan OAuth
+        else:
+            entry = {"type": "local", "command": [cfg["command"], *cfg.get("args", [])]}
+            if cfg.get("env"):
+                entry["environment"] = cfg["env"]
+        log(f"[{name}] mcp {server} -> {path}")
+        servers[server] = entry
+
+    if not DRY_RUN:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def sync_mcp(name: str, target: dict) -> None:
@@ -251,14 +291,20 @@ def sync_mcp(name: str, target: dict) -> None:
         return
 
     env = load_env()
+    resolved = {}
     for server, raw in servers.items():
         if raw.get("targets") and name not in raw["targets"]:
             continue
         try:
-            cfg = expand({k: v for k, v in raw.items() if k != "targets"}, env)
+            resolved[server] = expand({k: v for k, v in raw.items() if k != "targets"}, env)
         except KeyError as e:
             print(f"[{name}] mcp {server}: {e}, skip", file=sys.stderr)
-            continue
+
+    if driver == "opencode":
+        sync_mcp_opencode(name, opencode_config_path(target), resolved)
+        return
+
+    for server, cfg in resolved.items():
         log(f"[{name}] mcp {server}")
 
         if driver == "claude":
@@ -367,7 +413,8 @@ def cmd_toggle(on: bool, names: list[str], targets: list[str], steps: list[str])
                     items.remove(n)
             if not on and kind == "mcp":
                 print(f"Catatan: MCP '{n}' tidak otomatis dicopot dari harness. Hapus manual dengan "
-                      f"`claude mcp remove -s user {n}` atau `codex mcp remove {n}`.")
+                      f"`claude mcp remove -s user {n}`, `codex mcp remove {n}`, atau untuk OpenCode "
+                      f"hapus entrinya dari mcp.servers di ~/.config/opencode/opencode.json(c).")
     if DRY_RUN:
         ENABLED_OVERRIDE = enabled
     else:

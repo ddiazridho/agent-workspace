@@ -172,7 +172,7 @@ berlaku untuk semua harness di `enabled.json`.
 - **Skill.** Folder skill disalin ke folder skill harness dalam struktur datar (`<skill>/SKILL.md`). Setiap skill yang dipasang diberi penanda `.agent-workspace`.
 - **Pencabutan.** Skill berpenanda yang tidak lagi ada di `enabled.json` dihapus dari harness. Tidak ada backup, karena sumbernya tetap ada di repo.
 - **Skill di luar katalog.** Skill tanpa penanda, misalnya skill bawaan harness, tidak pernah disentuh.
-- **MCP.** Server aktif dipasang lewat CLI harness (`claude mcp add-json -s user`, `codex mcp add`). Server yang dinonaktifkan **tidak** dicopot otomatis. Hapus manual dengan `claude mcp remove -s user <nama>` atau `codex mcp remove <nama>`.
+- **MCP.** Server aktif dipasang lewat CLI harness (`claude mcp add-json -s user`, `codex mcp add`), kecuali OpenCode yang ditulis langsung ke `mcp.servers` di `~/.config/opencode/opencode.json(c)` karena CLI `opencode mcp add`-nya tidak punya sintaks yang stabil untuk discript. Server yang dinonaktifkan **tidak** dicopot otomatis. Hapus manual dengan `claude mcp remove -s user <nama>`, `codex mcp remove <nama>`, atau (OpenCode) menghapus entrinya dari file config tersebut.
 - **Mengosongkan harness.** Ubah isinya menjadi `"skills": []`, jangan hapus entrinya. Entri yang dihapus membuat harness dilewati, sehingga skill yang sudah terpasang tetap tertinggal.
 
 ### Bentrok
@@ -252,6 +252,7 @@ dan membaca file instruksi global berformat Markdown.
 |---|---|---|---|---|
 | Claude Code | Teruji | `~/.claude/CLAUDE.md` | `~/.claude/skills` | `claude mcp add-json -s user` |
 | Codex CLI | Terpasang, belum diuji di sesi nyata | `~/.codex/AGENTS.md` | `~/.codex/skills` | `codex mcp add` |
+| OpenCode | Terpasang, belum diuji di sesi nyata | `~/.config/opencode/AGENTS.md` | `~/.config/opencode/skills` | ditulis langsung ke `~/.config/opencode/opencode.json(c)` (bagian `mcp.servers`), bukan lewat CLI |
 
 ### Menambah harness
 
