@@ -1,0 +1,23 @@
+{
+  "mcp": {
+    "servers": {
+      "github": {
+        "type": "remote",
+        "url": "https://api.githubcopilot.com/mcp/",
+        "oauth": false,
+        "headers": {
+          "Authorization": "Bearer ${GITHUB_TOKEN}"
+        }
+      },
+      "gdrive": {
+        "type": "remote",
+        "url": "https://drivemcp.googleapis.com/mcp/v1",
+        "oauth": {
+          "client_id": "${MCP_GDRIVE_CLIENT_ID}",
+          "client_secret": "${MCP_GDRIVE_CLIENT_SECRET}"
+        },
+        "scope": "https://www.googleapis.com/auth/drive"
+      }
+    }
+  }
+}
